@@ -1,0 +1,102 @@
+services:
+  students-db:
+    image: postgres:16-alpine
+    container_name: xyz-students-db
+    environment:
+      POSTGRES_USER: ${STUDENTS_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${STUDENTS_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${STUDENTS_DB_NAME:-students_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - students_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STUDENTS_DB_USER:-postgres} -d ${STUDENTS_DB_NAME:-students_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - xyz-academic-net
+
+  courses-db:
+    image: postgres:16-alpine
+    container_name: xyz-courses-db
+    environment:
+      POSTGRES_USER: ${COURSES_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${COURSES_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${COURSES_DB_NAME:-courses_db}
+    ports:
+      - "5434:5432"
+    volumes:
+      - courses_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${COURSES_DB_USER:-postgres} -d ${COURSES_DB_NAME:-courses_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - xyz-academic-net
+
+  students-service:
+    build:
+      context: ./students-service
+    container_name: xyz-students-service
+    environment:
+      PORT: 3001
+      NODE_ENV: production
+      DB_HOST: students-db
+      DB_PORT: 5432
+      DB_NAME: ${STUDENTS_DB_NAME:-students_db}
+      DB_USER: ${STUDENTS_DB_USER:-postgres}
+      DB_PASSWORD: ${STUDENTS_DB_PASSWORD:-postgres}
+    ports:
+      - "3001:3001"
+    depends_on:
+      students-db:
+        condition: service_healthy
+    networks:
+      - xyz-academic-net
+
+  courses-service:
+    build:
+      context: ./courses-service
+    container_name: xyz-courses-service
+    environment:
+      PORT: 3002
+      NODE_ENV: production
+      DB_HOST: courses-db
+      DB_PORT: 5432
+      DB_NAME: ${COURSES_DB_NAME:-courses_db}
+      DB_USER: ${COURSES_DB_USER:-postgres}
+      DB_PASSWORD: ${COURSES_DB_PASSWORD:-postgres}
+    ports:
+      - "3002:3002"
+    depends_on:
+      courses-db:
+        condition: service_healthy
+    networks:
+      - xyz-academic-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: xyz-api-gateway
+    environment:
+      PORT: 3000
+      STUDENTS_SERVICE_URL: http://students-service:3001
+      COURSES_SERVICE_URL: http://courses-service:3002
+    ports:
+      - "3000:3000"
+    depends_on:
+      - students-service
+      - courses-service
+    networks:
+      - xyz-academic-net
+
+volumes:
+  students_pgdata:
+  courses_pgdata:
+
+networks:
+  xyz-academic-net:
+    driver: bridge
