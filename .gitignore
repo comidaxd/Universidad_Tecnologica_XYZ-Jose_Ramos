@@ -1,18 +1,30 @@
 # Dependencias
 node_modules/
 
-# Variables de entorno locales
-.env
-.env.local
-.env.*.local
+# Variables de entorno y credenciales (solo se permite .env.example)
+.env*
+!.env.example
 
-# Cobertura y reportes de pruebas
+# Certificados, llaves y secretos locales
+*.pem
+*.key
+*.p12
+*.crt
+
+# Respaldos y datos locales de base de datos
+*.sql
+*.dump
+*.sqlite
+.pgdata/
+
+# Cobertura, logs y archivos temporales
 coverage/
-
-# Logs y archivos temporales
 *.log
 npm-debug.log*
+tmp/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-tmp/
-.pgdata/
