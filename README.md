@@ -96,32 +96,6 @@ curl -i http://localhost:3000/health
 | `PUT` | `/api/students/:id` | `200` / `400` / `404` / `409` | Actualizar estudiante |
 | `DELETE` | `/api/students/:id` | `200` / `404` | Eliminar estudiante |
 
-```bash
-# 1. Registrar estudiante
-curl -i -X POST http://localhost:3000/api/students \
-  -H "Content-Type: application/json" \
-  -d '{
-    "codigo": "EST-202601",
-    "nombres": "Mateo Alonso",
-    "apellidos": "Quispe Salazar",
-    "correo": "mateo.quispe@xyz.edu.pe",
-    "carrera": "Ingeniería de Software"
-  }'
-
-# 2. Listar estudiantes (paginación opcional)
-curl -i "http://localhost:3000/api/students?page=1&limit=10"
-
-# 3. Consultar por código (también acepta UUID)
-curl -i http://localhost:3000/api/students/EST-202601
-
-# 4. Actualizar estudiante
-curl -i -X PUT http://localhost:3000/api/students/EST-202601 \
-  -H "Content-Type: application/json" \
-  -d '{"carrera": "Ingeniería de Sistemas"}'
-
-# 5. Eliminar estudiante
-curl -i -X DELETE http://localhost:3000/api/students/EST-202601
-```
 
 ### Cursos (`/api/courses`)
 
@@ -132,32 +106,7 @@ curl -i -X DELETE http://localhost:3000/api/students/EST-202601
 | `GET` | `/api/courses/:id` | `200` / `404` | Consultar por UUID o código (`CUR-101`) |
 | `PUT` | `/api/courses/:id` | `200` / `400` / `404` / `409` | Actualizar curso |
 | `DELETE` | `/api/courses/:id` | `200` / `404` | Eliminar curso |
-
-```bash
-# 1. Registrar curso
-curl -i -X POST http://localhost:3000/api/courses \
-  -H "Content-Type: application/json" \
-  -d '{
-    "codigo": "CUR-101",
-    "nombre": "Arquitectura de Software",
-    "creditos": 4,
-    "docente": "Mg. Ricardo Mendoza Huamán"
-  }'
-
-# 2. Listar cursos
-curl -i "http://localhost:3000/api/courses?page=1&limit=10"
-
-# 3. Consultar por código (también acepta UUID)
-curl -i http://localhost:3000/api/courses/CUR-101
-
-# 4. Actualizar curso
-curl -i -X PUT http://localhost:3000/api/courses/CUR-101 \
-  -H "Content-Type: application/json" \
-  -d '{"creditos": 5, "docente": "Dr. Carlos Paredes"}'
-
-# 5. Eliminar curso
-curl -i -X DELETE http://localhost:3000/api/courses/CUR-101
-```
+`
 
 ## Convenciones de códigos HTTP
 
